@@ -1,0 +1,259 @@
+---
+// La page complète. Même mise en page pour les deux langues, seuls les textes changent.
+import Base from '../layouts/Base.astro';
+import Exhibit from './Exhibit.astro';
+import Icon from './Icon.astro';
+import ChatWidget from './ChatWidget.astro';
+import { getDictionary, type Locale } from '../i18n';
+import { publicFileExists } from '../lib/public-file';
+import { CHAT_ENABLED } from '../config';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = getDictionary(locale);
+const { ui, hero, projects, background, skills, engagements, contact } = t;
+const home = locale === 'fr' ? '/' : '/en/';
+const otherLocale = locale === 'fr' ? 'en' : 'fr';
+const year = new Date().getFullYear();
+
+// Avertit au moment de la construction si un CV manque encore dans public/cv/.
+publicFileExists(hero.cvFr.href);
+publicFileExists(hero.cvEn.href);
+
+// Le CV dans la langue de la page vient en premier.
+const cvLinks = locale === 'fr' ? [hero.cvFr, hero.cvEn] : [hero.cvEn, hero.cvFr];
+const cvLang = (href: string) => (href.endsWith('_FR.pdf') ? 'fr' : 'en');
+---
+
+<Base locale={locale} dict={t}>
+  <a class="skip-link" href="#content">{ui.skipLink}</a>
+
+  <header class="site-header">
+    <nav class="nav wrap" aria-label={ui.navLabel}>
+      <a class="brand" href={home}>{hero.name}</a>
+      <ul class="nav-links" role="list">
+        <li><a href="#projects">{t.nav.projects}</a></li>
+        <li><a href="#background">{t.nav.background}</a></li>
+        <li><a href="#skills">{t.nav.skills}</a></li>
+        <li><a href="#contact">{t.nav.contact}</a></li>
+      </ul>
+      <div class="nav-aside">
+        <a class="lang-switch" href={ui.otherLanguage.href} hreflang={otherLocale} lang={otherLocale}>
+          {ui.otherLanguage.short}<span class="sr-only">, {ui.otherLanguage.label}</span>
+        </a>
+        <a class="nav-icon" href={contact.github.href}>
+          <Icon name="github" />
+          <span class="sr-only">{ui.githubLabel}</span>
+        </a>
+        <a class="nav-icon" href={contact.linkedin.href}>
+          <Icon name="linkedin" />
+          <span class="sr-only">{ui.linkedinLabel}</span>
+        </a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="content">
+    <section class="hero wrap" aria-labelledby="hero-name">
+      <h1 class="hero-name" id="hero-name">
+        {
+          hero.name.split(' ').map((part, i) => (
+            <>
+              {i > 0 && ' '}
+              <span>{part}</span>
+            </>
+          ))
+        }
+      </h1>
+      <p class="hero-title">{hero.title}</p>
+      <p class="hero-summary">{hero.summary}</p>
+      <ul class="hero-facts" role="list">
+        {hero.availability.map((item) => <li>{item}</li>)}
+      </ul>
+      <p class="hero-looking">{hero.lookingFor}</p>
+      <div class="hero-actions">
+        <a class="button button-primary" href={hero.ctaLetMeLens.href}>{hero.ctaLetMeLens.label}</a>
+        {
+          cvLinks.map((cv) => (
+            <a class="button button-secondary" href={cv.href} type="application/pdf" hreflang={cvLang(cv.href)}>
+              {cv.label}
+            </a>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="section" id="projects" aria-labelledby="projects-title">
+      <div class="wrap">
+        <h2 class="section-title" id="projects-title">{projects.heading}</h2>
+        <div class="exhibits">
+          {
+            projects.items.map((project) => (
+              <Exhibit project={project} ui={ui} tryHereLabel={CHAT_ENABLED ? t.chat.tryHere : undefined} />
+            ))
+          }
+        </div>
+
+        <h3 class="subheading">{projects.otherHeading}</h3>
+        <ul class="checklist" role="list">
+          {
+            projects.others.map((item) => (
+              <li class="checklist-item">
+                <div class="checklist-head">
+                  <h4 class="checklist-title">{item.title}</h4>
+                  <p class="checklist-context">{item.context}</p>
+                </div>
+                <p class="checklist-text">{item.description}</p>
+                <ul class="checklist-links" role="list">
+                  {item.links.map((link) => (
+                    <li>
+                      <a href={link.href}>
+                        {link.label}
+                        <span class="sr-only">, {item.title}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" id="background" aria-labelledby="background-title">
+      <div class="wrap">
+        <h2 class="section-title" id="background-title">{background.heading}</h2>
+
+        <h3 class="subheading subheading-first">{background.experienceHeading}</h3>
+        <ol class="rows" role="list">
+          {
+            background.experiences.map((job) => (
+              <li class="row">
+                <p class="row-aside">{job.period}</p>
+                <div class="row-body">
+                  <h4 class="row-title">{job.role}</h4>
+                  <p class="row-meta">
+                    {job.org}, {job.place}
+                  </p>
+                  {job.description && <p class="row-text">{job.description}</p>}
+                  {job.stack && (
+                    <ul class="tags" role="list" aria-label={ui.stackLabel}>
+                      {job.stack.map((tech) => (
+                        <li>{tech}</li>
+                      ))}
+                    </ul>
+                  )}
+                  {job.see && (
+                    <p class="row-see">
+                      {job.see.text}{' '}
+                      {job.see.links.map((link, i) => (
+                        <>
+                          {i > 0 && ', '}
+                          <a href={link.href}>{link.label}</a>
+                        </>
+                      ))}
+                    </p>
+                  )}
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+
+        <h3 class="subheading">{background.educationHeading}</h3>
+        <ol class="rows" role="list">
+          {
+            background.education.map((item) => (
+              <li class="row">
+                <p class="row-aside">{item.period}</p>
+                <div class="row-body">
+                  <p class="row-title">{item.title}</p>
+                  {item.place && <p class="row-meta">{item.place}</p>}
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </section>
+
+    <section class="section" id="skills" aria-labelledby="skills-title">
+      <div class="wrap">
+        <h2 class="section-title" id="skills-title">{skills.heading}</h2>
+        <dl class="rows">
+          {
+            skills.groups.map((group) => (
+              <div class="row">
+                <dt class="row-aside row-aside-strong">{group.name}</dt>
+                <dd class="row-body">{group.items.join(', ')}</dd>
+              </div>
+            ))
+          }
+        </dl>
+
+        <h3 class="subheading">{skills.learningHeading}</h3>
+        <ul class="learning">
+          {skills.learning.map((item) => <li>{item}</li>)}
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" id="engagements" aria-labelledby="engagements-title">
+      <div class="wrap">
+        <h2 class="section-title" id="engagements-title">{engagements.heading}</h2>
+        <ul class="rows" role="list">
+          {
+            engagements.items.map((item) => (
+              <li class="row">
+                <div class="row-aside row-aside-strong">
+                  <p>{item.title}</p>
+                  {item.period && <p class="row-meta">{item.period}</p>}
+                </div>
+                <p class="row-body">{item.text}</p>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </section>
+
+    <section class="section section-contact" id="contact" aria-labelledby="contact-title">
+      <div class="wrap">
+        <h2 class="section-title" id="contact-title">{contact.heading}</h2>
+        <p class="contact-email">
+          <a href={`mailto:${contact.email}`}>{contact.email}</a>
+        </p>
+        <ul class="contact-links" role="list">
+          <li>
+            <a href={contact.linkedin.href}>
+              <Icon name="linkedin" />
+              <span>{contact.linkedin.label}</span>
+            </a>
+          </li>
+          <li>
+            <a href={contact.github.href}>
+              <Icon name="github" />
+              <span>{contact.github.label}</span>
+            </a>
+          </li>
+        </ul>
+        <p class="contact-location">{contact.location}</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p>© {year} {ui.footer}</p>
+      <p>
+        <a href={ui.otherLanguage.href} hreflang={otherLocale} lang={otherLocale}>{ui.otherLanguage.label}</a>
+      </p>
+    </div>
+  </footer>
+
+  {CHAT_ENABLED && <ChatWidget strings={t.chat} />}
+</Base>

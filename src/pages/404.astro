@@ -1,0 +1,23 @@
+---
+// Page 404 servie par GitHub Pages pour toute adresse inconnue (bilingue).
+import Base from '../layouts/Base.astro';
+import { getDictionary } from '../i18n';
+
+const fr = getDictionary('fr');
+const dict = {
+  ...fr,
+  meta: { ...fr.meta, title: 'Page introuvable | Page not found' },
+};
+---
+
+<Base locale="fr" dict={dict} noindex>
+  <main class="not-found wrap">
+    <h1 class="section-title">Page introuvable</h1>
+    <p>Cette adresse ne correspond à aucune page du site.</p>
+    <p lang="en">This address does not match any page on this site.</p>
+    <div class="hero-actions">
+      <a class="button button-primary" href="/">Retour à l’accueil</a>
+      <a class="button button-secondary" href="/en/" hreflang="en" lang="en">Go to the English version</a>
+    </div>
+  </main>
+</Base>

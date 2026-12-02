@@ -1,0 +1,67 @@
+---
+import { Font } from 'astro:assets';
+import '../styles/global.css';
+import type { Dictionary, Locale } from '../i18n';
+
+interface Props {
+  locale: Locale;
+  dict: Dictionary;
+  /** Chemin de la page dans chaque langue, pour les liens hreflang. */
+  paths?: Record<Locale, string>;
+  noindex?: boolean;
+}
+
+const { locale, dict, paths = { fr: '/', en: '/en/' }, noindex = false } = Astro.props;
+const site = Astro.site ?? new URL('https://sateamall.github.io');
+
+const canonical = new URL(paths[locale], site).href;
+const alternates = (Object.entries(paths) as [Locale, string][]).map(([lang, path]) => ({
+  lang,
+  href: new URL(path, site).href,
+}));
+const ogImage = new URL('/og-image.png', site).href;
+const otherOgLocale = locale === 'fr' ? 'en_US' : 'fr_FR';
+---
+
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{dict.meta.title}</title>
+    <meta name="description" content={dict.meta.description} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={canonical} />
+    {alternates.map((alt) => <link rel="alternate" hreflang={alt.lang} href={alt.href} />)}
+    <link rel="alternate" hreflang="x-default" href={new URL(paths.fr, site).href} />
+
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#e4e7e5" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1a1f25" media="(prefers-color-scheme: dark)" />
+    <meta name="author" content="Mohamad Satea ALMALLOUHI" />
+
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Mohamad Satea ALMALLOUHI" />
+    <meta property="og:title" content={dict.meta.title} />
+    <meta property="og:description" content={dict.meta.description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={dict.meta.ogLocale} />
+    <meta property="og:locale:alternate" content={otherOgLocale} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={dict.meta.ogImageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <Font cssVariable="--font-display" preload />
+    <Font cssVariable="--font-text" preload />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

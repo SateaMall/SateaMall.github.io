@@ -1,0 +1,128 @@
+---
+// Un projet principal, présenté comme un tirage accroché au mur et son cartel.
+import type { Dictionary, Project } from '../i18n/types';
+import { readPublicImage } from '../lib/public-file';
+
+interface Props {
+  project: Project;
+  ui: Dictionary['ui'];
+  /** Libellé du bouton qui ouvre l'assistant IA (absent si l'assistant est coupé). */
+  tryHereLabel?: string;
+}
+
+const { project, ui, tryHereLabel } = Astro.props;
+const showTryHere = Boolean(project.opensChat && tryHereLabel);
+const { media } = project;
+// Si l'image manque dans public/, un cadre de remplacement s'affiche (TODO Satea : fournir la capture).
+const image = media.kind === 'image' ? readPublicImage(media.src) : null;
+const titleId = `${project.id}-title`;
+---
+
+<article class="exhibit" id={project.id} aria-labelledby={titleId}>
+  <div class="exhibit-media">
+    {
+      media.kind === 'image' && (
+        <figure class="print">
+          <div class="mat">
+            <div class="window">
+              {image ? (
+                <img
+                  src={media.src}
+                  alt={media.alt}
+                  width={image.width}
+                  height={image.height}
+                  loading="lazy"
+                  decoding="async"
+                />
+              ) : (
+                <div class="placeholder" role="img" aria-label={media.alt}>
+                  <span aria-hidden="true">{ui.placeholder}</span>
+                </div>
+              )}
+            </div>
+          </div>
+        </figure>
+      )
+    }
+    {
+      media.kind === 'chart' && (
+        <figure class="print">
+          <div class="mat">
+            <div class="window">
+              <div class="plate">
+                {media.groups.map((group) => (
+                  <div class="plate-group">
+                    <p class="plate-title">{group.title}</p>
+                    <ul class="plate-bars" role="list">
+                      {group.bars.map((bar, index) => (
+                        <li class:list={['plate-bar', { 'plate-bar-muted': index > 0 }]}>
+                          <span class="bar-label">{bar.label}</span>
+                          <span class="bar-value">{bar.display}</span>
+                          <span class="bar-track" aria-hidden="true">
+                            <span class="bar-fill" style={`--fill: ${Math.min(100, (bar.value / group.scale) * 100)}%`} />
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+          <figcaption class="print-caption">{media.caption}</figcaption>
+        </figure>
+      )
+    }
+  </div>
+
+  <div class="cartel">
+    <h3 class="cartel-title" id={titleId}>{project.title}</h3>
+    {project.subtitle && <p class="cartel-subtitle">{project.subtitle}</p>}
+    <p class="cartel-meta">
+      <span>{project.period}</span>
+      {project.context && <span>{project.context}</span>}
+    </p>
+
+    <p class="cartel-text">{project.description}</p>
+
+    {
+      project.figures.length > 0 && (
+        <ul class="figures" role="list" aria-label={ui.figuresLabel}>
+          {project.figures.map((figure) => (
+            <li>{figure}</li>
+          ))}
+        </ul>
+      )
+    }
+
+    <ul class="tags" role="list" aria-label={ui.stackLabel}>
+      {project.stack.map((tech) => <li>{tech}</li>)}
+    </ul>
+
+    {
+      (project.links.length > 0 || showTryHere) && (
+        <ul class="cartel-links" role="list" aria-label={ui.linksLabel}>
+          {showTryHere && (
+            <li>
+              <button
+                type="button"
+                class="button button-secondary cartel-try"
+                data-chat-open
+                aria-haspopup="dialog"
+                aria-controls="chat-panel"
+                aria-expanded="false"
+              >
+                {tryHereLabel}
+              </button>
+            </li>
+          )}
+          {project.links.map((link) => (
+            <li>
+              <a href={link.href}>{link.label}</a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </div>
+</article>
