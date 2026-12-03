@@ -39,7 +39,7 @@ public/         images, CV, image de partage, favicons
 
 ## Lancer le site en local
 
-Il faut Node.js 22.23.4 ou plus récent (exigence d'Astro 7).
+Il faut Node.js 22.23.4 ou plus récent.
 
 ```bash
 npm install
