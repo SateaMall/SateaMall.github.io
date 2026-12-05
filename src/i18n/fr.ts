@@ -345,6 +345,9 @@ const fr: Dictionary = {
 
   chat: {
     launcher: 'Une question sur mon parcours ?',
+    tag: 'Assistant IA',
+    heroText: 'Mon chatbot RAG auto-hébergé répond à vos questions sur mon parcours et mes projets.',
+    heroButton: 'Lui poser une question',
     tryHere: 'Essayer ici',
     title: 'Assistant IA',
     subtitle: 'Chatbot RAG auto-hébergé',

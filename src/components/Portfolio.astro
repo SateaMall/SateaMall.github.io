@@ -84,6 +84,26 @@ const cvLang = (href: string) => (href.endsWith('_FR.pdf') ? 'fr' : 'en');
           ))
         }
       </div>
+      {
+        CHAT_ENABLED && (
+          <div class="hero-ask">
+            <p class="hero-ask-text">
+              <span class="chat-tag">{t.chat.tag}</span> {t.chat.heroText}
+            </p>
+            <button
+              type="button"
+              class="hero-ask-button"
+              data-chat-open
+              aria-haspopup="dialog"
+              aria-controls="chat-panel"
+              aria-expanded="false"
+            >
+              {t.chat.heroButton}
+              <span aria-hidden="true">→</span>
+            </button>
+          </div>
+        )
+      }
     </section>
 
     <section class="section" id="projects" aria-labelledby="projects-title">

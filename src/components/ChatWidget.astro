@@ -30,7 +30,10 @@ const { strings } = Astro.props;
         stroke-width="1.6"
         stroke-linejoin="round"></path>
     </svg>
-    <span>{strings.launcher}</span>
+    <span class="chat-launcher-text">
+      <span class="chat-tag" aria-hidden="true">{strings.tag}</span>
+      <span>{strings.launcher}</span>
+    </span>
   </button>
 
   <dialog

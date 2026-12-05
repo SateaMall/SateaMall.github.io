@@ -130,6 +130,11 @@ export interface Dictionary {
   /** Textes de l'interface de l'assistant IA (les réponses du modèle ne sont pas traduites). */
   chat: {
     launcher: string;
+    /** Petite étiquette au-dessus du bouton flottant et devant la ligne de l'en-tête. */
+    tag: string;
+    /** Ligne d'invitation sous les boutons de l'en-tête de page. */
+    heroText: string;
+    heroButton: string;
     tryHere: string;
     title: string;
     subtitle: string;
