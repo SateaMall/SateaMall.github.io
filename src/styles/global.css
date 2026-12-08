@@ -1156,6 +1156,35 @@ body:has(.chat-launcher) .footer-inner {
   overflow-wrap: anywhere;
 }
 
+.chat-msg-text > * {
+  margin: 0;
+}
+
+.chat-msg-text > * + * {
+  margin-top: 0.6em;
+}
+
+.chat-msg-text ul,
+.chat-msg-text ol {
+  padding-left: 1.25em;
+  white-space: normal;
+}
+
+.chat-msg-text li + li {
+  margin-top: 0.25em;
+}
+
+.chat-msg-text strong {
+  font-weight: 650;
+}
+
+.chat-msg-text code {
+  font-size: 0.9em;
+  padding: 0.05em 0.3em;
+  border-radius: 2px;
+  background: var(--accent-wash);
+}
+
 .chat-msg-user {
   align-self: flex-end;
   max-width: 85%;

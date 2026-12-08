@@ -141,14 +141,92 @@ function setBusy(busy: boolean): void {
   if (hadFocus) (busy ? el.stop : el.input).focus();
 }
 
-function addMessage(kind: MessageKind, text: string): HTMLParagraphElement {
+// Markdown minimal pour les réponses du modèle : paragraphes, listes, titres,
+// **gras**, *italique* et `code`. Construit en nœuds DOM, jamais en innerHTML,
+// donc le texte du modèle ne peut pas injecter de HTML.
+const INLINE =
+  /\*\*([^\s*](?:[^*]*?[^\s*])?)\*\*|__([^\s_](?:[^_]*?[^\s_])?)__|`([^`\n]+)`|\*([^\s*](?:[^*\n]*?[^\s*])?)\*/g;
+
+function appendInline(parent: HTMLElement, text: string): void {
+  let last = 0;
+  for (const match of text.matchAll(INLINE)) {
+    const index = match.index ?? 0;
+    if (index > last) parent.append(text.slice(last, index));
+    const [, bold, boldAlt, code, italic] = match;
+    let node: HTMLElement;
+    if (code !== undefined) {
+      node = document.createElement('code');
+      node.textContent = code;
+    } else if (italic !== undefined) {
+      node = document.createElement('em');
+      appendInline(node, italic);
+    } else {
+      node = document.createElement('strong');
+      appendInline(node, bold ?? boldAlt ?? '');
+    }
+    parent.append(node);
+    last = index + match[0].length;
+  }
+  if (last < text.length) parent.append(text.slice(last));
+}
+
+function renderMarkdown(target: HTMLElement, source: string): void {
+  const blocks: HTMLElement[] = [];
+  let paragraph: string[] = [];
+  let list: HTMLUListElement | HTMLOListElement | null = null;
+
+  const flushParagraph = () => {
+    if (!paragraph.length) return;
+    const p = document.createElement('p');
+    appendInline(p, paragraph.join('\n'));
+    blocks.push(p);
+    paragraph = [];
+  };
+
+  for (const line of source.replace(/\r\n?/g, '\n').split('\n')) {
+    const bullet = /^\s*[-*•]\s+(.*)$/.exec(line);
+    const numbered = /^\s*(\d+)[.)]\s+(.*)$/.exec(line);
+    const heading = /^\s*#{1,6}\s+(.*)$/.exec(line);
+
+    if (bullet || numbered) {
+      flushParagraph();
+      const tag = bullet ? 'ul' : 'ol';
+      if (!list || list.localName !== tag) {
+        list = document.createElement(tag);
+        if (numbered && numbered[1] !== '1') list.setAttribute('start', numbered[1]);
+        blocks.push(list);
+      }
+      const item = document.createElement('li');
+      appendInline(item, bullet ? bullet[1] : (numbered?.[2] ?? ''));
+      list.append(item);
+    } else if (heading) {
+      flushParagraph();
+      list = null;
+      const p = document.createElement('p');
+      const strong = document.createElement('strong');
+      appendInline(strong, heading[1]);
+      p.append(strong);
+      blocks.push(p);
+    } else if (!line.trim()) {
+      flushParagraph();
+      list = null;
+    } else {
+      list = null;
+      paragraph.push(line);
+    }
+  }
+  flushParagraph();
+  target.replaceChildren(...blocks);
+}
+
+function addMessage(kind: MessageKind, text: string): HTMLElement {
   const { log } = setup();
   const wrapper = document.createElement('div');
   wrapper.className = `chat-msg chat-msg-${kind}`;
   const who = document.createElement('span');
   who.className = 'sr-only';
   who.textContent = `${kind === 'user' ? strings.you : strings.assistant} `;
-  const body = document.createElement('p');
+  const body = document.createElement('div');
   body.className = 'chat-msg-text';
   body.textContent = text;
   wrapper.append(who, body);
@@ -214,7 +292,7 @@ async function ask(raw: string): Promise<void> {
     if (event.type === 'token' && typeof event.text === 'string') {
       if (!answer) answerBox.classList.remove('is-pending');
       answer += event.text;
-      answerEl.textContent = answer;
+      renderMarkdown(answerEl, answer);
       scrollToEnd();
       return false;
     }
@@ -292,5 +370,6 @@ async function ask(raw: string): Promise<void> {
     return;
   }
 
-  announce(answer);
+  // Texte rendu (sans les astérisques) pour les lecteurs d'écran.
+  announce(answerEl.innerText || answer);
 }
