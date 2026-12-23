@@ -158,6 +158,13 @@ const en: Dictionary = {
     otherHeading: 'Other projects',
     others: [
       {
+        title: "This portfolio's AI assistant",
+        context: 'Personal project, December 2026',
+        description:
+          'A RAG chatbot that answers questions about my background on this site: a Microsoft Foundry agent (GPT-6 Luna, File Search) called by a Python Azure Function. Streamed answers, a managed identity instead of an API key, rate limiting.',
+        links: [{ label: 'Source code', href: 'https://github.com/SateaMall/SateaMall.github.io/tree/main/portfolio-chat-function' }],
+      },
+      {
         title: 'Apple Store data warehouse',
         context: 'MSc year 1, team of four',
         description:

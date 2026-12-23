@@ -5,8 +5,8 @@ Ce fichier contient tout le contexte nécessaire pour construire le portfolio de
 ## 1. Règles de travail (non négociables)
 
 - **Aucun déploiement.** Satea gère lui-même le dépôt distant et le déploiement. Ne lance jamais `git push`, ne crée pas de dépôt distant, ne lance aucune commande de déploiement, n'ouvre pas de pull request, ne modifie pas les réglages GitHub. Tu peux faire des commits locaux seulement s'il le demande.
-- **GitHub Pages gratuit, sans exception.** Le site doit fonctionner sur l'offre gratuite de GitHub Pages : uniquement des fichiers statiques (HTML, CSS, JS, images, PDF). Pas de rendu serveur, pas de fonctions serverless, pas de service payant, pas de base de données, pas de clé d'API ni de secret dans le code (tout ce qui est dans le dépôt est public). Tout ce qui est dynamique, comme le chatbot, tourne dans le navigateur du visiteur.
-- **Ne touche jamais au dépôt ni au serveur de LetMeLens.** Le site appelle seulement l'API publique du chatbot (section 8). Les réglages côté serveur, Satea les fait lui-même.
+- **GitHub Pages gratuit, sans exception.** Le site doit fonctionner sur l'offre gratuite de GitHub Pages : uniquement des fichiers statiques (HTML, CSS, JS, images, PDF). Pas de rendu serveur, pas de fonctions serverless, pas de service payant, pas de base de données, pas de clé d'API ni de secret dans le code (tout ce qui est dans le dépôt est public). Tout ce qui est dynamique tourne dans le navigateur du visiteur. **Seule exception, décidée par Satea** : l'assistant IA, qui appelle une fonction Azure (section 8). Elle est déployée à part et ne fait pas partie du site construit dans `dist/`.
+- **Ne touche jamais au dépôt ni au serveur de LetMeLens.** Le portfolio n'appelle plus son API : il a son propre assistant (section 8).
 - **Rien d'inventé.** Le contenu du site vient uniquement de ce fichier. S'il manque une information, mets un `TODO` visible dans le code et demande à Satea. Ne complète jamais avec du vraisemblable (chiffres, dates, technologies, responsabilités).
 - **Pas de tiret comme ponctuation** dans les textes visibles, en français comme en anglais : ni tiret cadratin (—), ni tiret demi-cadratin (–), ni tiret simple en incise. Utilise une virgule, deux-points ou un point. Les traits d'union dans les mots composés sont permis (full-stack, auto-hébergé). Les intervalles de dates s'écrivent « 2024 à 2025 » ou « Sep 2024 to Aug 2025 ».
 - **Ton factuel et concret.** Pas de formules creuses : « passionné », « motivé », « dynamique », « curieux », « équipe dynamique », « solutions innovantes ». Les phrases décrivent ce qui a été fait, avec les chiffres quand il y en a.
@@ -91,7 +91,7 @@ Chiffres clés (FR / EN) :
 - aucune question stockée (RGPD) / no questions stored (GDPR)
 
 Stack : Python, FastAPI, LangChain, Ollama, Qwen, pgvector, PostgreSQL, React, TypeScript, Docker, Nginx
-Liens : « Essayer ici » (ouvre le panneau du chatbot sur le portfolio, section 8) ; essayer sur LetMeLens ; code dans le dépôt Photographic-Portfolio-Manager
+Liens : « Essayer ici (version Azure) » / "Try it here (Azure version)" (ouvre l'assistant du portfolio, qui est un autre chatbot, section 8) ; essayer sur LetMeLens ; code dans le dépôt Photographic-Portfolio-Manager
 
 **3. Observatoire statistique des fake news** (LIRMM, CNRS, 2024)
 
@@ -115,6 +115,7 @@ Liens : notebooks et résultats sur Google Drive https://drive.google.com/drive/
 
 ### 6.3 Autres projets (liste compacte, une ligne chacun)
 
+- **Assistant IA de ce portfolio** (projet personnel, décembre 2026) : chatbot RAG qui répond aux questions sur le parcours de Satea, un agent Microsoft Foundry (GPT-6 Luna, File Search) appelé par une fonction Azure en Python. Réponses en streaming, identité managée à la place d'une clé d'API, limites de débit. / This portfolio's AI assistant: a RAG chatbot that answers questions about Satea's background, a Microsoft Foundry agent (GPT-6 Luna, File Search) called by a Python Azure Function. Streamed answers, a managed identity instead of an API key, rate limiting. https://github.com/SateaMall/SateaMall.github.io/tree/main/portfolio-chat-function
 - **Entrepôt de données Apple Store** (Master 1, projet à quatre) : modélisation en étoile de deux data marts (ventes, stocks) et requêtes analytiques en SQL Oracle (ROLLUP, CUBE). / Data warehouse for Apple Stores: star schema with two data marts (sales, stock) and analytical queries in Oracle SQL (ROLLUP, CUBE). https://github.com/SateaMall/Apple-Data-WareHouse
 - **Hôtellerie** (Master 1) : architecture distribuée, services de réservation REST en Java Spring, interrogés par une agence de voyage qui compare les prix. / Distributed architecture: hotel booking REST services in Java Spring, queried by a travel agency that compares prices. https://github.com/SateaMall/RestHotelService
 - **Hairbrb** (Master 1, en binôme) : site de réservation de logements inspiré d'Airbnb, avec calendrier de disponibilités (Angular, Node.js, MongoDB). / An Airbnb-style booking site with an availability calendar (Angular, Node.js, MongoDB). https://github.com/SateaMall/Hairbrb
@@ -185,34 +186,45 @@ N'affiche pas de niveaux (barres, pourcentages, étoiles).
 - Hairbrb : ne pas écrire qu'il a codé seul le serveur Node.js.
 - Pas d'architecture logicielle présentée comme une passion.
 
-## 8. L'assistant IA sur le portfolio (à faire)
+## 8. L'assistant IA sur le portfolio (en place depuis le 23/12/2026)
 
-Satea veut que son chatbot RAG fonctionne directement sur le portfolio, pour qu'un recruteur pose ses questions sur son parcours. Le chatbot tourne sur le serveur de LetMeLens ; le portfolio n'en affiche que la fenêtre, qui appelle l'API depuis le navigateur. C'est compatible avec GitHub Pages gratuit.
+Le portfolio a son propre assistant, pour qu'un recruteur pose ses questions sur le parcours de Satea. **Il y a deux chatbots, ne les confonds jamais** :
 
-**L'API (déjà en production, ne pas la modifier)**
-- `POST https://www.letmelens.com/api/chat`, corps JSON `{"question": "..."}`, 500 caractères au maximum. (TODO : Satea confirme l'adresse exacte. Elle ne doit pas rediriger, sinon le navigateur bloque l'appel.)
+| | Portfolio | LetMeLens (projet 2) |
+| --- | --- | --- |
+| Modèle | GPT-6 Luna sur Azure | Qwen 2B via Ollama, auto-hébergé |
+| Technique | agent Microsoft Foundry avec File Search (RAG) | FastAPI, LangChain, pgvector |
+| Où en parler sur le site | en-tête et panneau de l'assistant | carte du projet 2 |
+
+« Auto-hébergé » et « sans fournisseur d'IA externe » ne sont vrais que pour LetMeLens. Ne les écris jamais à propos de l'assistant du portfolio.
+
+**Le trajet d'une question**
+
+    Portfolio (GitHub Pages) → fonction Azure `portfolio-chat-satea` → agent Foundry
+
+- La fonction (Python, plan Flex Consumption, France Central) est dans `portfolio-chat-function/`, avec son propre README et ses tests. Elle se déploie depuis VS Code, pas avec GitHub Pages. Elle est nécessaire parce que l'agent refuse les appels anonymes.
+- Aucune clé : la fonction utilise son identité managée. N'ajoute jamais de clé ni de secret Azure dans ce dépôt, qui est public.
+- Satea gère lui-même Azure, l'agent, ses consignes, ses documents et le déploiement de la fonction. Ne modifie rien dans Azure sans son accord.
+
+**L'API** (adresse dans `src/config.ts`, constante `CHAT_API_URL`)
+- `GET` : réveille la fonction, qui s'éteint sans visite. Le widget l'appelle une fois, à la première ouverture du panneau.
+- `POST`, corps JSON `{"question": "..."}`, 500 caractères au maximum. Chaque question est indépendante : l'historique n'est pas envoyé.
 - Réponse en streaming, une ligne JSON par événement (`application/x-ndjson`) :
-  - `{"type": "sources", "sources": [...]}` en premier (à ignorer dans l'affichage) ;
   - `{"type": "token", "text": "..."}` : un morceau de réponse, à ajouter au texte affiché ;
   - `{"type": "done"}` : fin normale ;
-  - `{"type": "error", "message": "..."}` : erreur pendant la réponse, afficher le message.
-- Erreurs HTTP avant le streaming, avec un JSON `{"detail": "..."}` : 422 (question trop longue), 429 (trop de questions en peu de temps, demander d'attendre une minute), 503 (assistant indisponible).
-- Le serveur doit autoriser l'origine `https://sateamall.github.io` (CORS). C'est Satea qui le configure. Tant que ce n'est pas fait, le navigateur bloque l'appel : le widget doit alors afficher proprement « L'assistant est indisponible pour le moment. », sans casser la page.
+  - `{"type": "error", "message": ""}` : erreur pendant la réponse. Si le message est vide, le widget affiche son propre texte, dans la langue de la page.
+- Erreurs HTTP avant le streaming : 422 (question absente ou trop longue), 429 (trop de questions), 503 (assistant indisponible).
+- La fonction autorise les origines `https://sateamall.github.io` et `http://localhost:4321` (CORS). Pour tester en local, le site doit donc tourner sur le port 4321. Les tests posent de vraies questions, facturées et limitées à quelques-unes par minute : simule les pannes au lieu d'appeler l'API.
 
-**Le widget**
-- Un bouton flottant en bas à droite : « Une question sur mon parcours ? » / « Ask about my background », qui ouvre un panneau de discussion.
-- Pas de React : le site n'en utilise pas. Un composant Astro avec un petit script TypeScript côté client suffit, chargé seulement quand le visiteur ouvre le panneau si possible.
-- Lecture du flux avec `fetch` et `response.body.getReader()`, en découpant par lignes ; affichage mot à mot.
-- Un bouton **Stop** (AbortController), et l'annulation de la requête en cours quand le panneau se ferme.
-- Le compteur de caractères et la limite de 500 côté navigateur, pour éviter l'erreur 422.
-- Accessibilité : panneau en `role="dialog"` avec un titre, focus placé dans le champ à l'ouverture et rendu au bouton à la fermeture, fermeture avec Échap, réponses annoncées avec `aria-live="polite"`, utilisable au clavier et sur téléphone (plein écran sur mobile).
-- Textes de l'interface en français et en anglais dans `src/i18n`. Les réponses du modèle arrivent dans la langue qu'il choisit, ne pas les traduire.
-- Trois exemples de questions cliquables à l'ouverture, par exemple : « Qu'est-ce que LetMeLens ? », « Quels projets en IA a-t-il réalisés ? », « Comment fonctionne ce chatbot ? » (et leurs équivalents en anglais).
-- Une ligne de confidentialité sous le champ : « Vos questions ne sont pas enregistrées. Réponses générées par un modèle auto-hébergé, sans fournisseur d'IA externe. » / "Your questions are not stored. Answers come from a self-hosted model, with no external AI provider."
-- Un interrupteur simple pour l'activer ou le désactiver sans toucher au code du widget : une constante dans un fichier de configuration (par exemple `src/config.ts`, `CHAT_ENABLED = true`). Satea doit pouvoir le couper en une ligne si son serveur a un problème.
-- Sur la carte du projet 2 (assistant IA), ajoute un bouton « Essayer ici » / "Try it here" qui ouvre le panneau, en plus du lien vers LetMeLens.
-- Modèle d'inspiration, en lecture seule : le widget de LetMeLens est dans `~/Desktop/photo_gallery/frontend/src/components/chat/ChatWidget.tsx` et l'appel à l'API dans `~/Desktop/photo_gallery/frontend/src/api/chat.ts`. Si Satea te donne accès à ce dossier, lis-les pour reprendre le comportement et les messages d'erreur, mais ne modifie rien dedans.
-- Pour tester en local (`npm run dev`, port 4321), le serveur doit aussi autoriser `http://localhost:4321`. Si ce n'est pas le cas, teste l'affichage et les erreurs, puis demande à Satea de vérifier le fonctionnement réel une fois le site en ligne.
+**Le widget** (`src/components/ChatWidget.astro` et `src/scripts/chat.ts`), comportement à conserver
+- Bouton flottant en bas à droite, « Une question sur mon parcours ? » / « Ask about my background », et bouton « Essayer ici (version Azure) » sur la carte du projet 2.
+- Pas de React. Le script est chargé seulement à la première ouverture du panneau.
+- Affichage au fil de l'eau, bouton **Stop**, requête annulée à la fermeture du panneau, compteur et limite de 500 caractères.
+- Accessibilité : panneau en `role="dialog"` avec un titre, focus dans le champ à l'ouverture et rendu au bouton à la fermeture, fermeture avec Échap, réponses annoncées avec `aria-live="polite"`, clavier et téléphone (plein écran sur mobile).
+- Trois exemples de questions cliquables. Textes en français et en anglais dans `src/i18n`. Les réponses du modèle ne sont pas traduites.
+- Confidentialité, sous le champ : « Ce site n'enregistre pas vos questions. Elles sont traitées par Microsoft Azure, dans l'UE, pour générer les réponses. » / "This site does not store your questions. They are processed by Microsoft Azure, in the EU, to generate the answers." À revoir si le modèle, sa région ou la fonction changent.
+- En cas de panne : « L'assistant est indisponible pour le moment. », sans casser la page.
+- `CHAT_ENABLED` dans `src/config.ts` permet de couper l'assistant en une ligne.
 
 **Plus tard, seulement avec l'accord de Satea**
 - Une page de détail par projet principal, si la page unique devient trop longue.
@@ -221,12 +233,14 @@ Satea veut que son chatbot RAG fonctionne directement sur le portfolio, pour qu'
 
 Écris un README court pour Satea : lancer le site en local (`npm install`, `npm run dev`), construire (`npm run build`, `npm run preview`), où modifier les textes FR et EN, la liste des images et PDF à ajouter, comment activer ou couper l'assistant IA, et les étapes de déploiement sur GitHub Pages qu'il fera lui-même (pousser le dépôt, puis dans Settings > Pages choisir « GitHub Actions » comme source).
 
-## 10. Modifications demandées le 02/12/2026 (le site existe déjà)
+## 10. Modifications demandées le 02/12/2026 (faites)
+
+Ces points sont en place. Pour l'assistant, la section 8 fait foi : il est passé sur Azure le 23/12/2026.
 
 Satea aime le site actuel : ne change ni la mise en page ni le style, ajoute seulement ceci.
 
 1. **Permis et mobilité** : sous le résumé de l'en-tête, une petite liste « Permis B » et « Mobile partout en France, déplacements possibles » (EN : "Driving licence (category B)", "Open to relocation and business travel anywhere in France"), et la même information dans la section Contact (section 6.7).
-2. **L'assistant IA** : le widget décrit en section 8, avec le bouton « Essayer ici » sur la carte du projet 2.
+2. **L'assistant IA** : le widget décrit en section 8, avec son bouton sur la carte du projet 2.
 3. **GitHub Pages gratuit** : vérifie que `npm run build` produit toujours un site 100 % statique dans `dist/`, sans secret, et que le workflow `.github/workflows/deploy.yml` reste compatible avec l'offre gratuite.
 4. Mets à jour le README (section 9).
 5. Vérifie le rendu avec Playwright, en français et en anglais, sur ordinateur et sur téléphone, y compris le panneau du chatbot ouvert et son message d'erreur quand l'API ne répond pas.
