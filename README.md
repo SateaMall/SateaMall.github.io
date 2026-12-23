@@ -9,7 +9,7 @@ Site : https://sateamall.github.io
 - **En-tête** : résumé, disponibilité, liens directs vers LetMeLens et vers les CV en français et en anglais.
 - **Projets** : quatre projets principaux (LetMeLens, son assistant IA, l'Observatoire statistique des fake news, la détection de fake news par machine learning), chacun avec une capture ou un graphique, ses chiffres clés, ses technologies et ses liens, puis une liste compacte d'autres projets.
 - **Parcours, compétences, engagements et contact.**
-- **Assistant IA** : un panneau de discussion qui transmet les questions du visiteur au chatbot RAG auto-hébergé de LetMeLens.
+- **Assistant IA** : un panneau de discussion qui transmet les questions du visiteur à un agent Microsoft Foundry (modèle GPT sur Azure, recherche dans des documents). Le chatbot de LetMeLens est distinct et reste auto-hébergé.
 
 ## Choix techniques
 
@@ -68,11 +68,11 @@ La mise en page est dans `src/components/Portfolio.astro` (la page) et `src/comp
 
 ## Assistant IA
 
-Le bouton flottant « Une question sur mon parcours ? » et le bouton « Essayer ici » de la carte de l'assistant ouvrent un panneau de discussion. Le panneau appelle l'API publique du chatbot de LetMeLens depuis le navigateur du visiteur et affiche la réponse au fil de l'eau, avec un bouton Stop et une limite de 500 caractères par question.
+Le bouton flottant « Une question sur mon parcours ? » et le bouton « Essayer ici » de la carte de l'assistant ouvrent un panneau de discussion. Le panneau appelle une fonction Azure depuis le navigateur du visiteur et affiche la réponse au fil de l'eau, avec un bouton Stop et une limite de 500 caractères par question.
 
 - **Activer ou couper l'assistant** : dans `src/config.ts`, passer `CHAT_ENABLED` à `true` ou `false`, puis reconstruire et publier. Coupé, le bouton flottant et « Essayer ici » disparaissent, le reste de la page ne change pas.
-- **Adresse de l'API** : `CHAT_API_URL` dans `src/config.ts` (adresse exacte encore à confirmer). Elle ne doit pas rediriger, sinon le navigateur bloque l'appel.
-- **Côté serveur LetMeLens** : autoriser en CORS l'origine `https://sateamall.github.io`, et `http://localhost:4321` pour les tests en local. Tant qu'une origine n'est pas autorisée, le panneau affiche « L'assistant est indisponible pour le moment. » sans casser la page.
+- **Adresse de l'API** : `CHAT_API_URL` dans `src/config.ts` : l'adresse de la fonction Azure `portfolio-chat-satea`, dont le code est dans un dossier séparé. Elle est appelée une première fois à l'ouverture du panneau pour réveiller la fonction. Ce n'est pas un secret, mais aucune clé Azure ne doit être ajoutée dans ce dépôt.
+- **Côté Azure** : la fonction doit autoriser en CORS l'origine `https://sateamall.github.io`, et `http://localhost:4321` pour les tests en local. Tant qu'une origine n'est pas autorisée, le panneau affiche « L'assistant est indisponible pour le moment. » sans casser la page.
 - **Textes de l'interface** : section `chat` de `src/i18n/fr.ts` et `src/i18n/en.ts`. Les réponses du modèle ne sont pas traduites.
 - **Code** : `src/components/ChatWidget.astro` (bouton et panneau) et `src/scripts/chat.ts` (appel de l'API et lecture du flux).
 

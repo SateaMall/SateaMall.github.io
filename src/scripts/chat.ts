@@ -1,6 +1,6 @@
 // Logique du panneau de l'assistant IA (chargée à la première ouverture).
 //
-// API : POST {endpoint} avec {"question": "..."}.
+// API : GET {endpoint} réveille la fonction Azure, POST {endpoint} avec {"question": "..."}.
 // Réponse en NDJSON, une ligne JSON par événement :
 //   {"type":"sources", ...}          ignoré
 //   {"type":"token","text":"..."}    morceau de réponse
@@ -33,6 +33,7 @@ let maxLength = 500;
 let controller: AbortController | null = null;
 let returnFocusTo: HTMLElement | null = null;
 let panelOpen = false;
+let awake = false;
 
 const mobileQuery = window.matchMedia('(max-width: 47.99rem)');
 
@@ -89,8 +90,17 @@ function setup(): Elements {
   return elements;
 }
 
+/** La fonction Azure s'éteint sans visite : on la réveille pendant que le visiteur écrit. */
+function wakeUp(): void {
+  if (awake) return;
+  awake = true;
+  // Un échec est sans conséquence : la vraie question affichera l'erreur s'il y en a une.
+  fetch(endpoint).catch(() => {});
+}
+
 export function openChat(trigger: HTMLElement): void {
   const { dialog, input } = setup();
+  wakeUp();
   returnFocusTo = trigger;
   if (!dialog.open) {
     // Plein écran et modal sur téléphone, panneau flottant sur ordinateur.

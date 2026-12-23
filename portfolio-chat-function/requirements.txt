@@ -1,0 +1,5 @@
+azure-functions>=2.4,<3
+azurefunctions-extensions-http-fastapi>=1.0,<2
+azure-identity>=1.27,<2
+aiohttp>=3.14,<4
+openai>=3.75,<4

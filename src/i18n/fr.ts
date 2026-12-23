@@ -346,13 +346,14 @@ const fr: Dictionary = {
   chat: {
     launcher: 'Une question sur mon parcours ?',
     tag: 'Assistant IA',
-    heroText: 'Mon chatbot RAG auto-hébergé répond à vos questions sur mon parcours et mes projets.',
+    heroText: 'Mon chatbot RAG répond à vos questions sur mon parcours et mes projets.',
     heroButton: 'Lui poser une question',
-    tryHere: 'Essayer ici',
+    tryHere: 'Essayer ici (version Azure)',
     title: 'Assistant IA',
-    subtitle: 'Chatbot RAG auto-hébergé',
+    subtitle: 'Chatbot RAG, modèle GPT sur Azure',
     close: "Fermer l'assistant",
-    intro: 'Posez une question sur mon parcours, mes projets ou le fonctionnement de ce chatbot.',
+    intro:
+      'Posez une question sur mon parcours, mes projets ou le fonctionnement de ce chatbot. Celui de LetMeLens utilise un modèle auto-hébergé.',
     examplesLabel: 'Exemples de questions',
     examples: [
       "Qu'est-ce que LetMeLens ?",
@@ -365,7 +366,7 @@ const fr: Dictionary = {
     stop: 'Stop',
     counterLabel: 'caractères',
     privacy:
-      "Vos questions ne sont pas enregistrées. Réponses générées par un modèle auto-hébergé, sans fournisseur d'IA externe.",
+      "Ce site n'enregistre pas vos questions. Elles sont traitées par Microsoft Azure, dans l'UE, pour générer les réponses.",
     you: 'Vous :',
     assistant: 'Assistant :',
     pending: 'Réponse en cours…',

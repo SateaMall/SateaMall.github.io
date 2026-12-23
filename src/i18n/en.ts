@@ -344,13 +344,14 @@ const en: Dictionary = {
   chat: {
     launcher: 'Ask about my background',
     tag: 'AI assistant',
-    heroText: 'My self-hosted RAG chatbot answers your questions about my background and projects.',
+    heroText: 'My RAG chatbot answers your questions about my background and projects.',
     heroButton: 'Ask it a question',
-    tryHere: 'Try it here',
+    tryHere: 'Try it here (Azure version)',
     title: 'AI assistant',
-    subtitle: 'Self-hosted RAG chatbot',
+    subtitle: 'RAG chatbot, GPT model on Azure',
     close: 'Close the assistant',
-    intro: 'Ask about my background, my projects or how this chatbot works.',
+    intro:
+      'Ask about my background, my projects or how this chatbot works. The one on LetMeLens uses a self-hosted model.',
     examplesLabel: 'Example questions',
     examples: ['What is LetMeLens?', 'Which AI projects has he built?', 'How does this chatbot work?'],
     inputLabel: 'Your question',
@@ -359,7 +360,7 @@ const en: Dictionary = {
     stop: 'Stop',
     counterLabel: 'characters',
     privacy:
-      'Your questions are not stored. Answers come from a self-hosted model, with no external AI provider.',
+      'This site does not store your questions. They are processed by Microsoft Azure, in the EU, to generate the answers.',
     you: 'You:',
     assistant: 'Assistant:',
     pending: 'Writing an answer…',
